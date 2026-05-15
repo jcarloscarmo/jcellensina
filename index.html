@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Como o Celular Carrega</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='18' y='6' width='28' height='52' rx='8' fill='%23ffffff' stroke='%230e7490' stroke-width='4'/%3E%3Crect x='28' y='1' width='8' height='6' rx='2' fill='%230e7490'/%3E%3Cpath d='M34 18 24 34h9l-3 12 10-16h-9l3-12Z' fill='%23f59e0b'/%3E%3C/svg%3E">
+    <style>
+        :root {
+            --bg: #f6f8fc;
+            --panel: #ffffff;
+            --panel-soft: #f0f5fb;
+            --line: #d8e2f0;
+            --text: #16324f;
+            --muted: #5c728f;
+            --accent: #0e7490;
+            --accent-soft: #d9f2f8;
+            --good: #16a34a;
+            --max: 980px;
+            --shadow: 0 18px 40px rgba(29, 59, 95, 0.08);
+            --radius-lg: 24px;
+            --radius-md: 18px;
+            --radius-sm: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(180deg, #f8fbff 0%, #f4f7fb 100%);
+            color: var(--text);
+        }
+
+        main,
+        header,
+        footer,
+        .top-nav-inner {
+            width: min(var(--max), calc(100% - 24px));
+            margin: 0 auto;
+        }
+
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(248, 251, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(216, 226, 240, 0.9);
+        }
+
+        .top-nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 10px 0;
+        }
+
+        .brand {
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text);
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 0.94rem;
+            font-weight: 700;
+        }
+
+        .nav-links a:hover {
+            background: var(--panel-soft);
+            color: var(--accent);
+        }
+
+        header {
+            padding: 28px 0 18px;
+        }
+
+        .hero {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 28px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin: 0;
+        }
+
+        h1 {
+            margin-top: 14px;
+            font-size: clamp(2rem, 5vw, 3.3rem);
+            line-height: 1.08;
+            letter-spacing: -0.04em;
+            max-width: 12ch;
+        }
+
+        .hero p {
+            margin-top: 14px;
+            max-width: 62ch;
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 1.02rem;
+        }
+
+        .hero-points {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .point {
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+        }
+
+        .point strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.98rem;
+        }
+
+        .point span {
+            color: var(--muted);
+            line-height: 1.55;
+            font-size: 0.95rem;
+        }
+
+        main {
+            padding-bottom: 36px;
+        }
+
+        section {
+            margin-top: 18px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 24px;
+        }
+
+        .section-head {
+            margin-bottom: 16px;
+        }
+
+        .section-head h2 {
+            font-size: 1.7rem;
+            letter-spacing: -0.03em;
+        }
+
+        .section-head p {
+            margin-top: 8px;
+            max-width: 64ch;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .simple-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .controls {
+            display: grid;
+            gap: 16px;
+        }
+
+        .meter-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .meter-card {
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+        }
+
+        .meter-card strong {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .meter-card span {
+            display: block;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .meter-card small {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .button-row.tools {
+            margin-top: 2px;
+        }
+
+        button {
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--text);
+            padding: 11px 16px;
+            border-radius: 999px;
+            font: inherit;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        button.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.45;
+            transform: none;
+            background: #eef3f8;
+            color: #7d8da2;
+            border-color: #d6e0eb;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--accent-soft), #edf4fb);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid #fff;
+            box-shadow: 0 4px 12px rgba(14, 116, 144, 0.25);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid #fff;
+            box-shadow: 0 4px 12px rgba(14, 116, 144, 0.25);
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--accent-soft), #edf4fb);
+        }
+
+        .range-note,
+        .small-note,
+        .card p,
+        .step p,
+        .compare-card p,
+        .tip-list li {
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .range-note {
+            margin-top: 6px;
+            font-size: 0.94rem;
+        }
+
+        .play-button {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .secondary-button {
+            background: var(--panel-soft);
+        }
+
+        .phone-box {
+            background: linear-gradient(180deg, #17304b, #0c1d31);
+            border-radius: 28px;
+            padding: 14px;
+            width: min(220px, 100%);
+            margin: 0 auto;
+        }
+
+        .screen {
+            background: #08111d;
+            border-radius: 22px;
+            padding: 18px;
+            min-height: 360px;
+            display: grid;
+            gap: 18px;
+            justify-items: center;
+        }
+
+        .badge {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .battery {
+            width: 110px;
+            height: 170px;
+            border: 4px solid rgba(255, 255, 255, 0.7);
+            border-radius: 18px;
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .battery::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 44px;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .battery-fill {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 42%;
+            background: linear-gradient(180deg, #34d399, #16a34a);
+            transition: height 0.18s linear;
+        }
+
+        .battery-text {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .screen-info {
+            width: 100%;
+            display: grid;
+            gap: 10px;
+        }
+
+        .info-line {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .info-line strong {
+            display: block;
+            color: #e6f0fb;
+            font-size: 0.84rem;
+            margin-bottom: 4px;
+        }
+
+        .info-line span {
+            color: #bfd1e6;
+            line-height: 1.5;
+            font-size: 0.92rem;
+        }
+
+        .status-card,
+        .card,
+        .step,
+        .compare-card {
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 18px;
+        }
+
+        .status-card h3,
+        .card h3,
+        .step h3,
+        .compare-card h3 {
+            margin-bottom: 8px;
+            font-size: 1.08rem;
+        }
+
+        .status-stack,
+        .cards,
+        .steps,
+        .compare-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .steps {
+            grid-template-columns: 1fr;
+        }
+
+        .step-number {
+            display: inline-grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .cards,
+        .compare-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .tip-list {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .warning-note {
+            margin-top: 12px;
+            padding: 14px 16px;
+            border-radius: var(--radius-sm);
+            background: #fff5e8;
+            border: 1px solid #f7d7a6;
+            color: #8a5a00;
+            line-height: 1.6;
+        }
+
+        .life-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .life-panel {
+            display: grid;
+            gap: 16px;
+        }
+
+        .slider-stack {
+            display: grid;
+            gap: 14px;
+        }
+
+        .slider-card {
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 16px;
+        }
+
+        .slider-card strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.98rem;
+        }
+
+        .life-results {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .life-card {
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 18px;
+        }
+
+        .life-card strong {
+            display: block;
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .life-card span {
+            display: block;
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .life-card small {
+            display: block;
+            margin-top: 8px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .life-visual {
+            display: grid;
+            gap: 14px;
+        }
+
+        .life-phone {
+            background: linear-gradient(180deg, #17304b, #0c1d31);
+            border-radius: 28px;
+            padding: 14px;
+            width: min(240px, 100%);
+            margin: 0 auto;
+        }
+
+        .life-screen {
+            background: #08111d;
+            border-radius: 22px;
+            padding: 18px;
+            min-height: 390px;
+            display: grid;
+            gap: 16px;
+            justify-items: center;
+        }
+
+        .life-battery {
+            width: 118px;
+            height: 190px;
+            border: 4px solid rgba(255, 255, 255, 0.72);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .life-battery::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 44px;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+        }
+
+        .life-battery-fill {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 20%;
+            background: linear-gradient(180deg, #60a5fa, #2563eb);
+            transition: height 0.14s linear;
+        }
+
+        .life-battery-text {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 1.45rem;
+            font-weight: 800;
+        }
+
+        .life-status {
+            width: 100%;
+            display: grid;
+            gap: 10px;
+        }
+
+        .life-status .info-line {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .life-explain {
+            margin-top: 16px;
+        }
+
+        footer {
+            padding: 12px 0 30px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 860px) {
+            .top-nav-inner,
+            .life-grid,
+            .hero-points,
+            .simple-grid,
+            .cards,
+            .compare-grid,
+            .meter-row {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                width: 100%;
+            }
+
+            .life-results {
+                grid-template-columns: 1fr;
+            }
+
+        }
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="top-nav-inner">
+            <div class="brand">Energia do celular</div>
+            <div class="nav-links">
+                <a href="#carregamento">Carregamento</a>
+                <a href="#vida-util">Bateria e vida util</a>
+                <a href="#cabos">Cabos</a>
+            </div>
+        </div>
+    </nav>
+
+    <header>
+        <div class="hero">
+            <span class="eyebrow">Explicacao simples para iniciantes</span>
+            <h1>Como o celular carrega</h1>
+            <p>
+                Esta pagina foi simplificada para ficar facil de entender. Primeiro voce ve a ideia geral,
+                depois usa um simulador simples e por fim aprende bateria de litio, vida util e a diferenca entre cabo V8 e cabo C.
+            </p>
+
+            <div class="hero-points">
+                <div class="point">
+                    <strong>O carregador nao joga energia direto na bateria</strong>
+                    <span>O celular controla quanto entra e adapta essa energia internamente.</span>
+                </div>
+                <div class="point">
+                    <strong>Perto de 100% fica mais lento</strong>
+                    <span>Isso acontece para proteger a bateria e reduzir calor.</span>
+                </div>
+                <div class="point">
+                    <strong>Calor desgasta</strong>
+                    <span>Quanto mais quente o aparelho fica, maior tende a ser o desgaste com o tempo.</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="carregamento">
+            <div class="panel">
+                <div class="section-head">
+                    <h2>Em uma frase</h2>
+                    <p>
+                        A tomada envia energia para o carregador, o carregador prepara essa energia,
+                        o cabo leva ate o celular e o celular decide como carregar a bateria com seguranca.
+                    </p>
+                </div>
+
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h3>Tomada</h3>
+                        <p>A energia sai da rede eletrica da casa.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h3>Carregador</h3>
+                        <p>Converte e regula a energia para um formato que o celular possa usar.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h3>Cabo</h3>
+                        <p>Leva energia ate o aparelho. Dependendo do cabo, a carga pode ficar mais limitada.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <h3>Celular</h3>
+                        <p>O sistema interno mede calor, tensao e estado da bateria antes de deixar a carga entrar.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="panel">
+                <div class="section-head">
+                    <h2>Simulador simples</h2>
+                    <p>
+                        Escolha um modo de carga, o tipo de cabo e a porcentagem inicial da bateria.
+                        O objetivo aqui e mostrar o basico sem encher a tela de informacoes.
+                    </p>
+                </div>
+
+                <div class="simple-grid">
+                    <div class="controls">
+                        <div>
+                            <span class="label">Modo de carga</span>
+                            <div class="button-row" id="mode-controls">
+                                <button type="button" data-mode="slow">Lenta</button>
+                                <button type="button" data-mode="normal" class="active">Normal</button>
+                                <button type="button" data-mode="fast">Rapida</button>
+                                <button type="button" data-mode="ultra">Ultra rapida</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="label">Carregador</span>
+                            <div class="button-row" id="charger-controls">
+                                <button type="button" data-charger="5">Carregador 5W</button>
+                                <button type="button" data-charger="15" class="active">Carregador 15W</button>
+                                <button type="button" data-charger="30">Carregador 30W</button>
+                                <button type="button" data-charger="60">Carregador 60W</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="label">Tipo de cabo</span>
+                            <div class="button-row" id="connector-controls">
+                                <button type="button" data-connector="micro">V8 / Micro-USB</button>
+                                <button type="button" data-connector="usb5" class="active">USB-C simples (5W)</button>
+                                <button type="button" data-connector="usb30">USB-C ate 30W</button>
+                                <button type="button" data-connector="usb60">USB-C ate 60W</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="label" for="level">Bateria inicial</label>
+                            <input id="level" type="range" min="5" max="95" value="40">
+                            <div class="range-note">Comecando em <strong id="level-value">40%</strong></div>
+                        </div>
+
+                        <div>
+                            <label class="label" for="health">Saude da bateria</label>
+                            <input id="health" type="range" min="70" max="100" value="90">
+                            <div class="range-note"><strong id="health-value">90%</strong> da capacidade original</div>
+                        </div>
+
+                        <div>
+                            <span class="label">Animacao do carregamento</span>
+                            <div class="button-row tools">
+                                <button type="button" class="play-button" id="play-button">Play</button>
+                                <button type="button" class="secondary-button" id="reset-button">Resetar</button>
+                            </div>
+                            <div class="range-note" id="play-note">Cada 1 segundo na tela representa 10 minutos de carregamento.</div>
+                        </div>
+
+                        <div class="meter-row">
+                            <div class="meter-card">
+                                <strong>Potencia pedida</strong>
+                                <span id="requested-power">15W</span>
+                                <small>O aluno escolhe essa meta de carga.</small>
+                            </div>
+                            <div class="meter-card">
+                                <strong>Potencia do carregador</strong>
+                                <span id="charger-power">15W</span>
+                                <small>O carregador so pode entregar ate o proprio limite.</small>
+                            </div>
+                            <div class="meter-card">
+                                <strong>Potencia entregue</strong>
+                                <span id="delivered-power">5W</span>
+                                <small id="delivered-copy">O menor limite entre carregador, cabo e celular vence.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="phone-box">
+                            <div class="screen">
+                                <div class="badge" id="mode-badge">Carga normal</div>
+                                <div class="battery">
+                                    <div class="battery-fill" id="battery-fill"></div>
+                                    <div class="battery-text" id="battery-text">40%</div>
+                                </div>
+                                <div class="screen-info">
+                                    <div class="info-line">
+                                        <strong>Fase atual</strong>
+                                        <span id="phase-text">Carregando com boa velocidade.</span>
+                                    </div>
+                                    <div class="info-line">
+                                        <strong>Tempo restante</strong>
+                                        <span id="time-text">Aproximadamente 55 minutos.</span>
+                                    </div>
+                                    <div class="info-line">
+                                        <strong>Observacao</strong>
+                                        <span id="observation-text">O celular ainda aceita uma boa quantidade de energia nesta fase.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-stack" style="margin-top: 16px;">
+                    <div class="status-card">
+                        <h3 id="main-title">USB-C com carga normal</h3>
+                        <p id="main-copy">Este e o cenario mais equilibrado: boa velocidade, pouco excesso de explicacao e comportamento facil de entender.</p>
+                    </div>
+                    <div class="status-card">
+                        <h3>Resumo tecnico simples</h3>
+                        <p id="summary-copy">A bateria de litio nao recebe diretamente a tensao mais alta do carregador. O circuito interno adapta a energia antes.</p>
+                    </div>
+                </div>
+
+                <div class="warning-note" id="limit-note">
+                    Se voce usar um carregador forte com um cabo fraco, a carga fica presa no limite do cabo. Esse gargalo e uma das partes mais importantes da aula.
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="panel">
+                <div class="section-head">
+                    <h2>Por que a carga fica mais lenta no fim?</h2>
+                    <p>
+                        Porque o celular tenta proteger a bateria. Quando ela esta mais cheia,
+                        o sistema reduz a velocidade para controlar tensao e temperatura.
+                    </p>
+                </div>
+
+                <div class="cards">
+                    <div class="card">
+                        <h3>Do 0% ate mais ou menos 80%</h3>
+                        <p>Normalmente e a parte mais rapida. A bateria ainda consegue receber mais energia sem tanto estresse.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Depois de 80%</h3>
+                        <p>O celular vai ficando mais cuidadoso. A corrente cai para evitar aquecimento e desgaste desnecessario.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Perto de 100%</h3>
+                        <p>Os ultimos pontos demoram mais. Isso e esperado e faz parte da protecao da bateria.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="panel">
+                <div class="section-head">
+                    <h2>O que e a bateria de litio?</h2>
+                    <p>
+                        E a bateria recarregavel usada na maioria dos celulares. Ela armazena energia por meio do movimento de ions de litio dentro da celula.
+                    </p>
+                </div>
+
+                <div class="cards">
+                    <div class="card">
+                        <h3>O que importa para voce</h3>
+                        <p>Ela guarda energia, pode ser recarregada muitas vezes e precisa de controle para nao aquecer demais.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Por que precisa de cuidado</h3>
+                        <p>Calor, carga extrema e envelhecimento natural fazem a capacidade ir caindo ao longo do tempo.</p>
+                    </div>
+                    <div class="card">
+                        <h3>O que o celular faz</h3>
+                        <p>O aparelho monitora temperatura, tensao e nivel da bateria para decidir a velocidade da carga.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="vida-util">
+            <div class="panel">
+                <div class="section-head">
+                    <h2>Como sua rotina afeta a capacidade da bateria</h2>
+                    <p>
+                        Aqui a bateria e sempre de 5000 mAh. Voce escolhe quantas cargas faz por dia e em qual faixa costuma carregar.
+                        O simulador mostra quantos ciclos isso consome em 1 ano e quantos mAh de capacidade podem ser perdidos.
+                    </p>
+                </div>
+
+                <div class="life-grid">
+                    <div class="life-panel">
+                        <div class="slider-stack">
+                            <div class="slider-card">
+                                <strong>Quantas cargas por dia</strong>
+                                <input id="charges-per-day" type="range" min="1" max="5" step="1" value="1">
+                                <div class="range-note"><strong id="charges-per-day-value">1 carga por dia</strong></div>
+                            </div>
+
+                            <div class="slider-card">
+                                <strong>Voce carrega a partir de</strong>
+                                <input id="cycle-start" type="range" min="0" max="90" step="5" value="20">
+                                <div class="range-note"><strong id="cycle-start-value">20%</strong></div>
+                            </div>
+
+                            <div class="slider-card">
+                                <strong>Voce carrega ate</strong>
+                                <input id="cycle-end" type="range" min="10" max="100" step="5" value="80">
+                                <div class="range-note"><strong id="cycle-end-value">80%</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="life-results">
+                            <div class="life-card">
+                                <strong>mAh por recarga</strong>
+                                <span id="mah-per-charge">3000 mAh</span>
+                                <small>Quanto dessa bateria de 5000 mAh entra em cada recarga.</small>
+                            </div>
+                            <div class="life-card">
+                                <strong>Ciclos no ano</strong>
+                                <span id="cycles-per-year">219 ciclos</span>
+                                <small>Mesmo cargas parciais contam como ciclos equivalentes.</small>
+                            </div>
+                            <div class="life-card">
+                                <strong>Perda estimada no ano</strong>
+                                <span id="mah-loss-year">-240 mAh</span>
+                                <small>Estimativa educativa de perda de capacidade, nao medicao real.</small>
+                            </div>
+                            <div class="life-card">
+                                <strong>Capacidade depois de 1 ano</strong>
+                                <span id="remaining-capacity">4760 mAh</span>
+                                <small id="remaining-capacity-copy">O celular continua indo a 100%, mas esse 100% passa a guardar menos energia.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="life-visual">
+                        <div class="life-phone">
+                            <div class="life-screen">
+                                <div class="badge">Rotina diaria</div>
+                                <div class="life-battery">
+                                    <div class="life-battery-fill" id="life-battery-fill"></div>
+                                    <div class="life-battery-text" id="life-battery-text">20%</div>
+                                </div>
+                                <div class="life-status">
+                                    <div class="info-line">
+                                        <strong>Intervalo usado</strong>
+                                        <span id="cycle-range-text">20% ate 80%</span>
+                                    </div>
+                                    <div class="info-line">
+                                        <strong>Ciclos equivalentes por dia</strong>
+                                        <span id="cycles-per-day-text">0,6 ciclo por dia</span>
+                                    </div>
+                                    <div class="info-line">
+                                        <strong>Leitura rapida</strong>
+                                        <span id="cycle-summary-text">Faixa intermediaria costuma ser menos agressiva do que 0% ate 100% todos os dias.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="life-explain cards">
+                    <div class="card">
+                        <h3>O que e um ciclo equivalente</h3>
+                        <p>
+                            Um ciclo nao significa apenas 0% ate 100%. Se voce coloca o equivalente a 5000 mAh ao longo do tempo,
+                            isso conta como 1 ciclo completo nessa bateria.
+                        </p>
+                    </div>
+                    <div class="card">
+                        <h3>Por que o celular ainda carrega ate 100%</h3>
+                        <p>
+                            O numero 100% continua existindo. O que muda e o quanto cabe dentro desse 100%.
+                            Uma bateria nova tem 5000 mAh. Depois do desgaste, 100% pode representar menos energia armazenada.
+                        </p>
+                    </div>
+                    <div class="card">
+                        <h3>Como usar essa simulacao</h3>
+                        <p>
+                            Compare rotinas como 0% ate 100% e 20% ate 80%. Assim fica facil ver qual usa mais ciclos por ano
+                            e tende a perder mais capacidade em mAh.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="panel">
+                <div class="section-head">
+                    <h2>Vida util da bateria</h2>
+                    <p>
+                        Toda bateria envelhece. A boa noticia e que alguns habitos ajudam a manter uma autonomia melhor por mais tempo.
+                    </p>
+                </div>
+
+                <div class="cards">
+                    <div class="card">
+                        <h3>O que mais desgasta</h3>
+                        <ul class="tip-list">
+                            <li>Calor excessivo.</li>
+                            <li>Usar o celular pesadamente enquanto carrega.</li>
+                            <li>Deixar com frequencia em 0% ou sempre muito quente perto de 100%.</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>Boas praticas</h3>
+                        <ul class="tip-list">
+                            <li>Evite calor alto durante a carga.</li>
+                            <li>Use carregador e cabo adequados.</li>
+                            <li>Se puder, evite viver sempre nos extremos.</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>O que e normal</h3>
+                        <ul class="tip-list">
+                            <li>A bateria perder capacidade com os anos.</li>
+                            <li>A carga ficar mais lenta perto de 100%.</li>
+                            <li>O celular reduzir potencia quando esquenta.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cabos">
+            <div class="panel">
+                <div class="section-head">
+                    <h2>V8 e cabo C: qual a diferenca?</h2>
+                    <p>
+                        O nome "V8" normalmente quer dizer <strong>Micro-USB</strong>. O USB-C e o padrao mais moderno.
+                    </p>
+                </div>
+
+                <div class="compare-grid">
+                    <div class="compare-card">
+                        <h3>V8 / Micro-USB</h3>
+                        <p>Mais antigo, encaixa de um lado so e costuma aparecer em aparelhos e acessorios antigos.</p>
+                    </div>
+                    <div class="compare-card">
+                        <h3>USB-C</h3>
+                        <p>Encaixa de qualquer lado, suporta tecnologias mais novas e combina melhor com carga rapida.</p>
+                    </div>
+                    <div class="compare-card">
+                        <h3>O mais importante</h3>
+                        <p>USB-C sozinho nao garante carga super rapida. O carregador, o cabo e o celular precisam ser compativeis.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Pagina simplificada para explicar carregamento de celular para iniciantes.
+    </footer>
+
+    <script>
+        const modes = {
+            slow: {
+                badge: 'Carga lenta',
+                title: 'Carga lenta com foco em simplicidade',
+                copy: 'Leva mais tempo, mas e facil de entender: menos potencia, menos pressa.',
+                summary: 'Em cargas mais lentas, a temperatura tende a subir menos.',
+                watts: 5,
+                baseMinutes: 120,
+                observation: 'A bateria sobe mais devagar, mas o aquecimento costuma ser menor.'
+            },
+            normal: {
+                badge: 'Carga normal',
+                title: 'USB-C com carga normal',
+                copy: 'Este e o cenario mais equilibrado: boa velocidade, pouco excesso de explicacao e comportamento facil de entender.',
+                summary: 'A bateria de litio nao recebe diretamente a tensao mais alta do carregador. O circuito interno adapta a energia antes.',
+                watts: 15,
+                baseMinutes: 92,
+                observation: 'O celular ainda aceita uma boa quantidade de energia nesta fase.'
+            },
+            fast: {
+                badge: 'Carga rapida',
+                title: 'Carga rapida para quando voce precisa',
+                copy: 'A velocidade aumenta, mas o controle de calor e protecao da bateria continua importante.',
+                summary: 'Carga rapida e segura quando o aparelho, o carregador e o cabo foram feitos para isso.',
+                watts: 30,
+                baseMinutes: 62,
+                observation: 'A porcentagem sobe bem no comeco, depois desacelera para proteger a bateria.'
+            },
+            ultra: {
+                badge: 'Carga ultra rapida',
+                title: 'Carga ultra rapida de 60W',
+                copy: 'Aqui a diferenca de velocidade fica bem visivel, mas o conjunto precisa ser realmente compativel.',
+                summary: 'Sessenta watts exigem carregador, cabo e celular preparados para essa faixa. Nao e um cenario comum com V8 / Micro-USB.',
+                watts: 60,
+                baseMinutes: 38,
+                observation: 'A bateria sobe muito rapido no comeco, mas ainda assim desacelera perto do final.'
+            }
+        };
+
+        const connectors = {
+            micro: {
+                label: 'V8 / Micro-USB',
+                penalty: 1.18,
+                maxWatts: 15,
+                extra: 'O cabo V8 costuma limitar mais a experiencia e esta ligado a tecnologias mais antigas.'
+            },
+            usb5: {
+                label: 'USB-C simples (5W)',
+                penalty: 1.15,
+                maxWatts: 5,
+                extra: 'Aqui o formato e USB-C, mas o cabo continua simples e limita muito a potencia.'
+            },
+            usb30: {
+                label: 'USB-C ate 30W',
+                penalty: 1,
+                maxWatts: 30,
+                extra: 'Esse cabo ja acompanha melhor uma carga rapida intermediaria.'
+            },
+            usb60: {
+                label: 'USB-C ate 60W',
+                penalty: 1,
+                maxWatts: 60,
+                extra: 'O USB-C combina melhor com tecnologias modernas de carga.'
+            }
+        };
+
+        const chargers = {
+            5: { watts: 5, label: 'Carregador 5W' },
+            15: { watts: 15, label: 'Carregador 15W' },
+            30: { watts: 30, label: 'Carregador 30W' },
+            60: { watts: 60, label: 'Carregador 60W' }
+        };
+
+        const state = {
+            mode: 'normal',
+            connector: 'usb5',
+            charger: '15',
+            level: 40,
+            health: 90,
+            charging: false,
+            timerId: null,
+            cycleChargesPerDay: 1,
+            cycleStart: 20,
+            cycleEnd: 80,
+            cycleDisplayLevel: 20,
+            cycleDirection: 'up',
+            cycleTimerId: null
+        };
+
+        const elements = {
+            modeButtons: Array.from(document.querySelectorAll('[data-mode]')),
+            chargerButtons: Array.from(document.querySelectorAll('[data-charger]')),
+            connectorButtons: Array.from(document.querySelectorAll('[data-connector]')),
+            level: document.getElementById('level'),
+            levelValue: document.getElementById('level-value'),
+            health: document.getElementById('health'),
+            healthValue: document.getElementById('health-value'),
+            modeBadge: document.getElementById('mode-badge'),
+            batteryFill: document.getElementById('battery-fill'),
+            batteryText: document.getElementById('battery-text'),
+            phaseText: document.getElementById('phase-text'),
+            timeText: document.getElementById('time-text'),
+            observationText: document.getElementById('observation-text'),
+            mainTitle: document.getElementById('main-title'),
+            mainCopy: document.getElementById('main-copy'),
+            summaryCopy: document.getElementById('summary-copy'),
+            requestedPower: document.getElementById('requested-power'),
+            chargerPower: document.getElementById('charger-power'),
+            deliveredPower: document.getElementById('delivered-power'),
+            deliveredCopy: document.getElementById('delivered-copy'),
+            playButton: document.getElementById('play-button'),
+            resetButton: document.getElementById('reset-button'),
+            playNote: document.getElementById('play-note'),
+            limitNote: document.getElementById('limit-note'),
+            chargesPerDay: document.getElementById('charges-per-day'),
+            chargesPerDayValue: document.getElementById('charges-per-day-value'),
+            cycleStart: document.getElementById('cycle-start'),
+            cycleStartValue: document.getElementById('cycle-start-value'),
+            cycleEnd: document.getElementById('cycle-end'),
+            cycleEndValue: document.getElementById('cycle-end-value'),
+            mahPerCharge: document.getElementById('mah-per-charge'),
+            cyclesPerYear: document.getElementById('cycles-per-year'),
+            mahLossYear: document.getElementById('mah-loss-year'),
+            remainingCapacity: document.getElementById('remaining-capacity'),
+            remainingCapacityCopy: document.getElementById('remaining-capacity-copy'),
+            lifeBatteryFill: document.getElementById('life-battery-fill'),
+            lifeBatteryText: document.getElementById('life-battery-text'),
+            cycleRangeText: document.getElementById('cycle-range-text'),
+            cyclesPerDayText: document.getElementById('cycles-per-day-text'),
+            cycleSummaryText: document.getElementById('cycle-summary-text')
+        };
+
+        function formatDecimal(value) {
+            return value.toFixed(1).replace('.', ',');
+        }
+
+        function getCycleMetrics() {
+            const capacity = 5000;
+            const rangePercent = Math.max(0.05, (state.cycleEnd - state.cycleStart) / 100);
+            const mahPerCharge = capacity * rangePercent;
+            const mahPerDay = mahPerCharge * state.cycleChargesPerDay;
+            const cyclesPerDay = mahPerDay / capacity;
+            const cyclesPerYear = cyclesPerDay * 365;
+            const middle = (state.cycleStart + state.cycleEnd) / 2;
+            let stressFactor = 1;
+
+            if (state.cycleStart <= 10) {
+                stressFactor += 0.1;
+            }
+
+            if (state.cycleEnd >= 95) {
+                stressFactor += 0.14;
+            } else if (state.cycleEnd >= 90) {
+                stressFactor += 0.08;
+            }
+
+            if (state.cycleStart === 0 && state.cycleEnd === 100) {
+                stressFactor += 0.18;
+            }
+
+            if (middle >= 75 || middle <= 20) {
+                stressFactor += 0.05;
+            }
+
+            const baseLoss = cyclesPerYear * 0.72;
+            const mahLossYear = Math.min(1400, Math.round(baseLoss * stressFactor));
+            const remainingCapacity = Math.max(3000, capacity - mahLossYear);
+
+            let summary = 'Faixa intermediaria costuma ser menos agressiva do que 0% ate 100% todos os dias.';
+            if (state.cycleStart === 0 && state.cycleEnd === 100) {
+                summary = 'Essa rotina usa a bateria inteira com frequencia. E pratica, mas tende a gerar mais desgaste ao longo do ano.';
+            } else if (state.cycleEnd >= 95 || state.cycleStart <= 10) {
+                summary = 'Essa rotina encosta mais nos extremos. Isso costuma aumentar o estresse quimico da bateria.';
+            } else if (state.cycleChargesPerDay >= 3) {
+                summary = 'A faixa nao e tao agressiva, mas muitas recargas por dia fazem os ciclos equivalentes subirem rapido.';
+            }
+
+            return {
+                capacity,
+                mahPerCharge,
+                mahPerDay,
+                cyclesPerDay,
+                cyclesPerYear,
+                mahLossYear,
+                remainingCapacity,
+                summary
+            };
+        }
+
+        function stopCycleAnimation() {
+            if (state.cycleTimerId) {
+                clearInterval(state.cycleTimerId);
+                state.cycleTimerId = null;
+            }
+        }
+
+        function startCycleAnimation() {
+            stopCycleAnimation();
+            state.cycleDisplayLevel = state.cycleStart;
+            state.cycleDirection = 'up';
+            state.cycleTimerId = window.setInterval(() => {
+                const step = 1;
+                if (state.cycleDirection === 'up') {
+                    state.cycleDisplayLevel = Math.min(state.cycleEnd, state.cycleDisplayLevel + step);
+                    if (state.cycleDisplayLevel >= state.cycleEnd) {
+                        state.cycleDirection = 'down';
+                    }
+                } else {
+                    state.cycleDisplayLevel = Math.max(state.cycleStart, state.cycleDisplayLevel - step);
+                    if (state.cycleDisplayLevel <= state.cycleStart) {
+                        state.cycleDirection = 'up';
+                    }
+                }
+
+                updateCycleUI();
+            }, 80);
+        }
+
+        function syncCycleSliders() {
+            elements.chargesPerDay.value = String(state.cycleChargesPerDay);
+            elements.cycleStart.value = String(state.cycleStart);
+            elements.cycleEnd.value = String(state.cycleEnd);
+        }
+
+        function updateCycleUI() {
+            const metrics = getCycleMetrics();
+
+            elements.chargesPerDayValue.textContent = `${state.cycleChargesPerDay} carga${state.cycleChargesPerDay > 1 ? 's' : ''} por dia`;
+            elements.cycleStartValue.textContent = `${state.cycleStart}%`;
+            elements.cycleEndValue.textContent = `${state.cycleEnd}%`;
+            elements.mahPerCharge.textContent = `${Math.round(metrics.mahPerCharge)} mAh`;
+            elements.cyclesPerYear.textContent = `${Math.round(metrics.cyclesPerYear)} ciclos`;
+            elements.mahLossYear.textContent = `-${metrics.mahLossYear} mAh`;
+            elements.remainingCapacity.textContent = `${metrics.remainingCapacity} mAh`;
+            elements.remainingCapacityCopy.textContent = `A bateria comeca em 5000 mAh e, com essa rotina, pode terminar o ano perto de ${metrics.remainingCapacity} mAh.`;
+            elements.lifeBatteryFill.style.height = `${state.cycleDisplayLevel}%`;
+            elements.lifeBatteryText.textContent = `${Math.round(state.cycleDisplayLevel)}%`;
+            elements.cycleRangeText.textContent = `${state.cycleStart}% ate ${state.cycleEnd}%`;
+            elements.cyclesPerDayText.textContent = `${formatDecimal(metrics.cyclesPerDay)} ciclo por dia`;
+            elements.cycleSummaryText.textContent = metrics.summary;
+
+            syncCycleSliders();
+        }
+
+        function getPhase(level) {
+            if (level < 20) {
+                return 'Bateria muito baixa: o sistema comeca com cuidado.';
+            }
+
+            if (level < 80) {
+                return 'Carregando com boa velocidade.';
+            }
+
+            if (level < 95) {
+                return 'A carga ja esta desacelerando para proteger a bateria.';
+            }
+
+            return 'Quase cheia: os ultimos pontos sempre demoram mais.';
+        }
+
+        function getHardwareLimit() {
+            const connector = connectors[state.connector];
+            const charger = chargers[state.charger];
+            return Math.min(charger.watts, connector.maxWatts);
+        }
+
+        function getHighestAllowedModeKey() {
+            const hardwareLimit = getHardwareLimit();
+            return Object.entries(modes)
+                .filter(([, mode]) => mode.watts <= hardwareLimit)
+                .sort((a, b) => b[1].watts - a[1].watts)[0]?.[0] || 'slow';
+        }
+
+        function clampModeToHardware() {
+            const highestAllowed = getHighestAllowedModeKey();
+            if (modes[state.mode].watts > modes[highestAllowed].watts) {
+                state.mode = highestAllowed;
+            }
+        }
+
+        function getEffectiveMode() {
+            const selectedMode = modes[state.mode];
+            const connector = connectors[state.connector];
+            const charger = chargers[state.charger];
+            const hardwareLimit = getHardwareLimit();
+
+            if (selectedMode.watts <= hardwareLimit) {
+                return {
+                    selectedMode,
+                    effectiveMode: selectedMode,
+                    limited: false,
+                    connector,
+                    charger,
+                    deliveredWatts: selectedMode.watts,
+                    bottleneck: null
+                };
+            }
+
+            const fallbackMode = Object.values(modes)
+                .filter((mode) => mode.watts <= hardwareLimit)
+                .sort((a, b) => b.watts - a.watts)[0] || modes.slow;
+
+            let bottleneck = 'cabo';
+            if (charger.watts < connector.maxWatts) {
+                bottleneck = 'carregador';
+            } else if (charger.watts === connector.maxWatts) {
+                bottleneck = 'carregador e cabo';
+            }
+
+            return {
+                selectedMode,
+                effectiveMode: fallbackMode,
+                limited: true,
+                connector,
+                charger,
+                deliveredWatts: fallbackMode.watts,
+                bottleneck
+            };
+        }
+
+        function getTime() {
+            const { effectiveMode } = getEffectiveMode();
+            const connector = connectors[state.connector];
+            const healthPenalty = 1 + ((100 - state.health) / 100) * 0.25;
+            const remaining = 100 - state.level;
+            const minutes = Math.round((effectiveMode.baseMinutes * (remaining / 100)) * connector.penalty * healthPenalty);
+            return Math.max(5, minutes);
+        }
+
+        function getChargeStep() {
+            const { effectiveMode } = getEffectiveMode();
+            const remainingMinutes = getTime();
+            const simulationSeconds = Math.max(1, remainingMinutes / 10);
+            const remainingPercent = Math.max(1, 100 - state.level);
+            const percentPerSecond = remainingPercent / simulationSeconds;
+            const phaseModifier = state.level >= 95 ? 0.45 : state.level >= 80 ? 0.7 : 1;
+            const healthModifier = state.health < 80 ? 0.9 : 1;
+            const stepPerTick = (percentPerSecond * phaseModifier * healthModifier) / 5;
+            return Math.max(0.08, stepPerTick * (effectiveMode.watts / effectiveMode.watts));
+        }
+
+        function stopCharging() {
+            if (state.timerId) {
+                clearInterval(state.timerId);
+                state.timerId = null;
+            }
+
+            state.charging = false;
+        }
+
+        function startCharging() {
+            stopCharging();
+            state.charging = true;
+            state.timerId = window.setInterval(() => {
+                if (state.level >= 100) {
+                    state.level = 100;
+                    stopCharging();
+                    updateUI();
+                    return;
+                }
+
+                state.level = Math.min(100, +(state.level + getChargeStep()).toFixed(1));
+                updateUI();
+            }, 200);
+        }
+
+        function syncSliders() {
+            elements.level.value = Math.round(state.level);
+            elements.health.value = state.health;
+        }
+
+        function updateButtons() {
+            const hardwareLimit = getHardwareLimit();
+
+            elements.modeButtons.forEach((button) => {
+                const mode = modes[button.dataset.mode];
+                button.disabled = mode.watts > hardwareLimit;
+                button.classList.toggle('active', button.dataset.mode === state.mode);
+            });
+
+            elements.chargerButtons.forEach((button) => {
+                button.classList.toggle('active', button.dataset.charger === state.charger);
+            });
+
+            elements.connectorButtons.forEach((button) => {
+                button.classList.toggle('active', button.dataset.connector === state.connector);
+            });
+        }
+
+        function updateUI() {
+            clampModeToHardware();
+            const { selectedMode, effectiveMode, limited, connector, charger, deliveredWatts, bottleneck } = getEffectiveMode();
+            const time = getTime();
+            const phaseText = getPhase(state.level);
+
+            if (effectiveMode === modes.slow) {
+                document.documentElement.style.setProperty('--accent', '#0e7490');
+                document.documentElement.style.setProperty('--accent-soft', '#d9f2f8');
+            } else if (effectiveMode === modes.normal) {
+                document.documentElement.style.setProperty('--accent', '#2563eb');
+                document.documentElement.style.setProperty('--accent-soft', '#dbeafe');
+            } else if (effectiveMode === modes.fast) {
+                document.documentElement.style.setProperty('--accent', '#ea580c');
+                document.documentElement.style.setProperty('--accent-soft', '#ffedd5');
+            } else {
+                document.documentElement.style.setProperty('--accent', '#dc2626');
+                document.documentElement.style.setProperty('--accent-soft', '#fee2e2');
+            }
+
+            elements.levelValue.textContent = `${state.level}%`;
+            elements.healthValue.textContent = `${state.health}%`;
+            elements.modeBadge.textContent = limited ? `${selectedMode.badge} limitada` : effectiveMode.badge;
+            elements.batteryFill.style.height = `${state.level}%`;
+            elements.batteryText.textContent = `${Math.round(state.level)}%`;
+            elements.phaseText.textContent = phaseText;
+            elements.timeText.textContent = `Aproximadamente ${time} minutos.`;
+            elements.observationText.textContent = limited
+                ? `Mesmo com ${charger.label}, a carga real ficou presa em ${deliveredWatts}W por causa do ${connector.label}.`
+                : state.level >= 80
+                    ? 'Agora o sistema diminui a velocidade para proteger a bateria.'
+                    : effectiveMode.observation;
+            elements.mainTitle.textContent = limited
+                ? `${connector.label} limitando ${selectedMode.badge.toLowerCase()}`
+                : `${charger.label} com ${effectiveMode.badge.toLowerCase()}`;
+            elements.mainCopy.textContent = limited
+                ? `Voce escolheu ${selectedMode.watts}W com ${charger.label}, mas ${connector.label} nesta simulacao segura a carga em um nivel menor. ${connector.extra}`
+                : `${effectiveMode.copy} ${connector.extra}`;
+            elements.summaryCopy.textContent = state.health < 80
+                ? 'Uma bateria mais gasta pode aquecer mais e perder desempenho mais cedo durante a carga.'
+                : limited
+                    ? `${selectedMode.summary} Na pratica, o conector e o cabo tambem entram na conta.`
+                    : effectiveMode.summary;
+            elements.requestedPower.textContent = `${selectedMode.watts}W`;
+            elements.chargerPower.textContent = `${charger.watts}W`;
+            elements.deliveredPower.textContent = `${deliveredWatts}W`;
+            elements.deliveredCopy.textContent = limited
+                ? `Gargalo em ${bottleneck}. O menor limite venceu.`
+                : 'Sem gargalo forte neste conjunto.';
+            elements.playButton.textContent = state.charging ? 'Pausar' : 'Play';
+            elements.playNote.textContent = state.charging
+                ? 'Carregando agora: cada 1 segundo na tela representa 10 minutos de carga.'
+                : 'Cada 1 segundo na tela representa 10 minutos de carregamento.';
+            elements.limitNote.textContent = limited
+                ? `${charger.label} com ${connector.label} nao consegue entregar os ${selectedMode.watts}W pedidos. O site mostra isso como gargalo para ficar didatico.`
+                : connector.label === 'V8 / Micro-USB'
+                    ? 'Em geral, o V8 / Micro-USB fica em faixas mais baixas. Para cargas muito altas, o mais comum e usar USB-C com conjunto compativel.'
+                    : 'Para chegar a cargas altas, carregador, cabo e celular precisam ser compativeis. USB-C ajuda, mas sozinho nao faz milagre.';
+
+            syncSliders();
+
+            updateButtons();
+        }
+
+        elements.modeButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                state.mode = button.dataset.mode;
+                stopCharging();
+                updateUI();
+            });
+        });
+
+        elements.chargerButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                state.charger = button.dataset.charger;
+                stopCharging();
+                updateUI();
+            });
+        });
+
+        elements.connectorButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                state.connector = button.dataset.connector;
+                stopCharging();
+                updateUI();
+            });
+        });
+
+        elements.level.addEventListener('input', (event) => {
+            state.level = Number(event.target.value);
+            stopCharging();
+            updateUI();
+        });
+
+        elements.health.addEventListener('input', (event) => {
+            state.health = Number(event.target.value);
+            stopCharging();
+            updateUI();
+        });
+
+        elements.playButton.addEventListener('click', () => {
+            if (state.charging) {
+                stopCharging();
+            } else {
+                startCharging();
+            }
+
+            updateUI();
+        });
+
+        elements.resetButton.addEventListener('click', () => {
+            stopCharging();
+            state.level = 40;
+            elements.level.value = '40';
+            updateUI();
+        });
+
+        elements.chargesPerDay.addEventListener('input', (event) => {
+            state.cycleChargesPerDay = Number(event.target.value);
+            updateCycleUI();
+        });
+
+        elements.cycleStart.addEventListener('input', (event) => {
+            state.cycleStart = Number(event.target.value);
+            if (state.cycleStart >= state.cycleEnd) {
+                state.cycleEnd = Math.min(100, state.cycleStart + 5);
+            }
+            state.cycleDisplayLevel = state.cycleStart;
+            startCycleAnimation();
+            updateCycleUI();
+        });
+
+        elements.cycleEnd.addEventListener('input', (event) => {
+            state.cycleEnd = Number(event.target.value);
+            if (state.cycleEnd <= state.cycleStart) {
+                state.cycleStart = Math.max(0, state.cycleEnd - 5);
+            }
+            startCycleAnimation();
+            updateCycleUI();
+        });
+
+        updateUI();
+        updateCycleUI();
+        startCycleAnimation();
+    </script>
+</body>
+</html>
